@@ -6,6 +6,10 @@ export default {
     './components/**/*.{ts,tsx}',
     './app/**/*.{ts,tsx}',
     './src/**/*.{ts,tsx}',
+
+    // ↓ добавлено: фронтовые компоненты и утилиты внутри плагина
+    './src/plugins/RealistPlugin/front-ui/**/*.{ts,tsx}',
+    './src/plugins/RealistPlugin/lib/**/*.{ts,tsx}',
   ],
   darkMode: ['selector', '[data-theme="dark"]'],
   safelist: [
@@ -178,18 +182,19 @@ export default {
   plugins: [
     require('@tailwindcss/container-queries'),
     require('@tailwindcss/typography'),
+    require('tailwindcss-animate'), // ← добавлено для shadcn/ui
     plugin(({ matchUtilities, theme }) => {
       matchUtilities(
-        {
-          'animation-delay': (value) => {
-            return {
-              'animation-delay': value,
-            }
+          {
+            'animation-delay': (value) => {
+              return {
+                'animation-delay': value,
+              }
+            },
           },
-        },
-        {
-          values: theme('transitionDelay'),
-        },
+          {
+            values: theme('transitionDelay'),
+          },
       )
     }),
   ],

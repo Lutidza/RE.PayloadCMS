@@ -86,6 +86,9 @@ export interface Config {
     carts: Cart;
     orders: Order;
     transactions: Transaction;
+    companies: Company;
+    'ui-media': UiMedia;
+    'logo-media': LogoMedia;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -118,6 +121,9 @@ export interface Config {
     carts: CartsSelect<false> | CartsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
+    companies: CompaniesSelect<false> | CompaniesSelect<true>;
+    'ui-media': UiMediaSelect<false> | UiMediaSelect<true>;
+    'logo-media': LogoMediaSelect<false> | LogoMediaSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -1032,6 +1038,83 @@ export interface FormSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies".
+ */
+export interface Company {
+  id: number;
+  legalForm: 'llc' | 'jsc' | 'sole' | 'npo' | 'coop' | 'other';
+  companyType: 'agency' | 'developer' | 'management' | 'broker' | 'owner' | 'other';
+  legalName?: string | null;
+  companyName: string;
+  /**
+   * Tax ID / Registration code (if available)
+   */
+  identificationCode: number;
+  logo?: (number | null) | LogoMedia;
+  companyCover?: (number | null) | Media;
+  description?: string | null;
+  phoneNumber: string;
+  city?: string | null;
+  street?: string | null;
+  /**
+   * Full address in a single line (optional)
+   */
+  address?: string | null;
+  verificationStatus: 'pending' | 'verified' | 'rejected';
+  status: 'active' | 'inactive' | 'archived';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logo-media".
+ */
+export interface LogoMedia {
+  id: number;
+  alt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-media".
+ */
+export interface UiMedia {
+  id: number;
+  alt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -1092,6 +1175,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'transactions';
         value: number | Transaction;
+      } | null)
+    | ({
+        relationTo: 'companies';
+        value: number | Company;
+      } | null)
+    | ({
+        relationTo: 'ui-media';
+        value: number | UiMedia;
+      } | null)
+    | ({
+        relationTo: 'logo-media';
+        value: number | LogoMedia;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1719,6 +1814,78 @@ export interface TransactionsSelect<T extends boolean = true> {
   currency?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies_select".
+ */
+export interface CompaniesSelect<T extends boolean = true> {
+  legalForm?: T;
+  companyType?: T;
+  legalName?: T;
+  companyName?: T;
+  identificationCode?: T;
+  logo?: T;
+  companyCover?: T;
+  description?: T;
+  phoneNumber?: T;
+  city?: T;
+  street?: T;
+  address?: T;
+  verificationStatus?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-media_select".
+ */
+export interface UiMediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logo-media_select".
+ */
+export interface LogoMediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

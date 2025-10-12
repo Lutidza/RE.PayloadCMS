@@ -24,6 +24,10 @@ import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { plugins } from './plugins'
 
+import RealistPlugin from '@/plugins/RealistPlugin/index.RealistPlugin'
+
+import sharp from 'sharp'
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
@@ -39,6 +43,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
+  sharp,
   collections: [Users, Pages, Categories, Media],
   db: postgresAdapter({
     pool: {
@@ -85,7 +90,7 @@ export default buildConfig({
   globals: [Header, Footer],
   plugins: [
     ...plugins,
-    // storage-adapter-placeholder
+    RealistPlugin(),
   ],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
