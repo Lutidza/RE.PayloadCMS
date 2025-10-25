@@ -31,10 +31,17 @@
   --font-mono: var(--font-geist-mono), sans-serif;
 }
 
+
+@utility container-large {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: 93.888rem;
+}
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
-  max-width: 76.125rem;
+  max-width: 88.888rem;
 }
 
 :root {

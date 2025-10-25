@@ -86,9 +86,16 @@ export interface Config {
     carts: Cart;
     orders: Order;
     transactions: Transaction;
+    simpleCategories: SimpleCategory;
+    attributes: Attribute;
+    'attribute-groups': AttributeGroup;
+    'company-categories': CompanyCategory;
+    'company-listings': CompanyListing;
     companies: Company;
     'ui-media': UiMedia;
     'logo-media': LogoMedia;
+    agencies: Agency;
+    landings: Landing;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -121,9 +128,16 @@ export interface Config {
     carts: CartsSelect<false> | CartsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
+    simpleCategories: SimpleCategoriesSelect<false> | SimpleCategoriesSelect<true>;
+    attributes: AttributesSelect<false> | AttributesSelect<true>;
+    'attribute-groups': AttributeGroupsSelect<false> | AttributeGroupsSelect<true>;
+    'company-categories': CompanyCategoriesSelect<false> | CompanyCategoriesSelect<true>;
+    'company-listings': CompanyListingsSelect<false> | CompanyListingsSelect<true>;
     companies: CompaniesSelect<false> | CompaniesSelect<true>;
     'ui-media': UiMediaSelect<false> | UiMediaSelect<true>;
     'logo-media': LogoMediaSelect<false> | LogoMediaSelect<true>;
+    agencies: AgenciesSelect<false> | AgenciesSelect<true>;
+    landings: LandingsSelect<false> | LandingsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -139,7 +153,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
   };
-  locale: null;
+  locale: 'en' | 'ru' | 'ka';
   user: User & {
     collection: 'users';
   };
@@ -1038,28 +1052,266 @@ export interface FormSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "simpleCategories".
+ */
+export interface SimpleCategory {
+  id: number;
+  title: string;
+  /**
+   * Строка ЧПУ. Вводится вручную. На этом этапе автогенерация/нормализация не используется.
+   */
+  alias: string;
+  parent?: (number | null) | SimpleCategory;
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attributes".
+ */
+export interface Attribute {
+  id: number;
+  /**
+   * Уникальный ключ атрибута для кода/индексов. Только латиница, цифры и дефисы.
+   */
+  key: string;
+  label: string;
+  description?: string | null;
+  dataType: 'enum' | 'number' | 'boolean' | 'string';
+  inputType: 'select' | 'multiselect' | 'range' | 'checkbox' | 'switch' | 'text';
+  unit?: string | null;
+  options?:
+    | {
+        value: string;
+        /**
+         * Например: with-balcony, new-building, sea-view
+         */
+        segment: string;
+        sort?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Задаёт дискретные интервалы для SEO-URL. Пример сегмента: price-100k-150k
+   */
+  buckets?:
+    | {
+        from?: number | null;
+        to?: number | null;
+        segment: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Если включено, атрибут может входить в путь /[facets...] при генерации статичных кластеров.
+   */
+  isInStaticUrl?: boolean | null;
+  /**
+   * Определяет порядок фасетов в пути. Рекомендуется шаг 10: 10, 20, 30…
+   */
+  urlPriority?: number | null;
+  /**
+   * Например: price, rooms, with-balcony, year-built. Используется в сборке сегментов.
+   */
+  urlSegment: string;
+  allowedDeals?:
+    | {
+        /**
+         * Пример: buy, rent, daily, commercial-rent
+         */
+        deal: string;
+        id?: string | null;
+      }[]
+    | null;
+  allowedTypes?:
+    | {
+        /**
+         * Пример: apartment, house, land, office
+         */
+        type: string;
+        id?: string | null;
+      }[]
+    | null;
+  isDeprecated?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attribute-groups".
+ */
+export interface AttributeGroup {
+  id: number;
+  /**
+   * Localized group title (e.g., KA/EN/RU). This value changes per locale.
+   */
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Localized description for editors. Shown per selected locale in the admin UI.
+   */
+  description?: string | null;
+  /**
+   * Controls ordering in admin lists. Lower values come first.
+   */
+  sortOrder?: number | null;
+  /**
+   * Enabled groups are visible to editors and can be used in UI across locales.
+   */
+  status: 'enabled' | 'disabled';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-categories".
+ */
+export interface CompanyCategory {
+  id: number;
+  title: string;
+  /**
+   * URL-friendly alias (kebab-case), entered manually.
+   */
+  alias?: string | null;
+  fullTitle?: string | null;
+  description?: string | null;
+  /**
+   * Select a parent category if applicable.
+   */
+  parentCategory?: (number | null) | CompanyCategory;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-listings".
+ */
+export interface CompanyListing {
+  id: number;
+  title: string;
+  slug: string;
+  h1?: string | null;
+  description?: string | null;
+  isPublished?: boolean | null;
+  isHome?: boolean | null;
+  targetCollections?: 'companies'[] | null;
+  listConfig?: {
+    pageSize?: number | null;
+    defaultSort?: string | null;
+    allowClientSort?: boolean | null;
+    defaultFilters?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "companies".
  */
 export interface Company {
   id: number;
   legalForm: 'llc' | 'jsc' | 'sole' | 'npo' | 'coop' | 'other';
-  companyType: 'agency' | 'developer' | 'management' | 'broker' | 'owner' | 'other';
-  legalName?: string | null;
-  companyName: string;
+  title: string;
+  alias: string;
   /**
    * Tax ID / Registration code (if available)
    */
   identificationCode: number;
-  logo?: (number | null) | LogoMedia;
-  companyCover?: (number | null) | Media;
-  description?: string | null;
+  companyType: ('agency' | 'developer')[];
+  market_segments_param?:
+    | (
+        | 'residential-sales'
+        | 'residential-rentals'
+        | 'commercial-sales'
+        | 'commercial-rentals'
+        | 'property-management'
+        | 'vacation-rentals'
+        | 'industrial'
+        | 'land'
+        | 'other'
+      )[]
+    | null;
+  property_types_param?:
+    | ('apartment' | 'house' | 'condo' | 'townhouse' | 'villa' | 'office' | 'retail' | 'warehouse' | 'land' | 'other')[]
+    | null;
+  service_types_param?:
+    | ('buying' | 'selling' | 'renting' | 'leasing' | 'property-management' | 'consulting' | 'valuation' | 'other')[]
+    | null;
+  /**
+   * Detailed description of the company, services, specialties, etc.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   phoneNumber: string;
-  city?: string | null;
-  street?: string | null;
+  /**
+   * Website (URL)
+   */
+  website_url?: string | null;
+  /**
+   * Facebook (URL)
+   */
+  facebook_url?: string | null;
+  /**
+   * Instagram (URL)
+   */
+  instagram_url?: string | null;
+  city?: ('tbilisi' | 'batumi' | 'kutaisi' | 'rustavi') | null;
   /**
    * Full address in a single line (optional)
    */
   address?: string | null;
+  logo?: (number | null) | LogoMedia;
+  companyCover?: (number | null) | Media;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
   verificationStatus: 'pending' | 'verified' | 'rejected';
   status: 'active' | 'inactive' | 'archived';
   updatedAt: string;
@@ -1112,6 +1364,149 @@ export interface UiMedia {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies".
+ */
+export interface Agency {
+  id: number;
+  legalForm: 'llc' | 'jsc' | 'sole' | 'npo' | 'coop' | 'other';
+  legalName?: string | null;
+  title: string;
+  /**
+   * Tax ID / Registration code (if available)
+   */
+  identificationCode: number;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  market_segments_param?:
+    | (
+        | 'residential-sales'
+        | 'residential-rentals'
+        | 'commercial-sales'
+        | 'commercial-rentals'
+        | 'property-management'
+        | 'vacation-rentals'
+        | 'industrial'
+        | 'land'
+        | 'other'
+      )[]
+    | null;
+  property_types_param?:
+    | ('apartment' | 'house' | 'condo' | 'townhouse' | 'villa' | 'office' | 'retail' | 'warehouse' | 'land' | 'other')[]
+    | null;
+  service_types_param?:
+    | ('buying' | 'selling' | 'renting' | 'leasing' | 'property-management' | 'consulting' | 'valuation' | 'other')[]
+    | null;
+  phoneNumber: string;
+  /**
+   * Website (URL)
+   */
+  website_url?: string | null;
+  /**
+   * Facebook (URL)
+   */
+  facebook_url?: string | null;
+  /**
+   * Instagram (URL)
+   */
+  instagram_url?: string | null;
+  city?: ('tbilisi' | 'batumi' | 'kutaisi' | 'rustavi') | null;
+  street?: string | null;
+  /**
+   * Full address in a single line (optional)
+   */
+  address?: string | null;
+  logo?: (number | null) | LogoMedia;
+  companyCover?: (number | null) | Media;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  verificationStatus: 'pending' | 'verified' | 'rejected';
+  status: 'active' | 'inactive' | 'archived';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Шаблоны страниц-списков с SEO, заголовками и перечнем целевых коллекций.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landings".
+ */
+export interface Landing {
+  id: number;
+  title: string;
+  /**
+   * URL-часть. Заполняется вручную.
+   */
+  slug: string;
+  h1: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Выберите, с какими коллекциями должен работать лендинг. Здесь выбираются именно коллекции, а не их элементы.
+   */
+  targetCollections: 'agencies'[];
+  listConfig: {
+    pageSize: number;
+    allowClientSort?: boolean | null;
+    defaultSort?: ('-createdAt' | 'createdAt' | 'title' | '-title') | null;
+    /**
+     * Структура в формате payload.where. Пример: {"and":[{"isPublished":{"equals":true}}]}
+     */
+    defaultFilters?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  meta?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    metaImage?: (number | null) | Media;
+    noindex?: boolean | null;
+    nofollow?: boolean | null;
+  };
+  isPublished: boolean;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1177,6 +1572,26 @@ export interface PayloadLockedDocument {
         value: number | Transaction;
       } | null)
     | ({
+        relationTo: 'simpleCategories';
+        value: number | SimpleCategory;
+      } | null)
+    | ({
+        relationTo: 'attributes';
+        value: number | Attribute;
+      } | null)
+    | ({
+        relationTo: 'attribute-groups';
+        value: number | AttributeGroup;
+      } | null)
+    | ({
+        relationTo: 'company-categories';
+        value: number | CompanyCategory;
+      } | null)
+    | ({
+        relationTo: 'company-listings';
+        value: number | CompanyListing;
+      } | null)
+    | ({
         relationTo: 'companies';
         value: number | Company;
       } | null)
@@ -1187,6 +1602,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'logo-media';
         value: number | LogoMedia;
+      } | null)
+    | ({
+        relationTo: 'agencies';
+        value: number | Agency;
+      } | null)
+    | ({
+        relationTo: 'landings';
+        value: number | Landing;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1817,21 +2240,155 @@ export interface TransactionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "simpleCategories_select".
+ */
+export interface SimpleCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  alias?: T;
+  parent?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attributes_select".
+ */
+export interface AttributesSelect<T extends boolean = true> {
+  key?: T;
+  label?: T;
+  description?: T;
+  dataType?: T;
+  inputType?: T;
+  unit?: T;
+  options?:
+    | T
+    | {
+        value?: T;
+        segment?: T;
+        sort?: T;
+        id?: T;
+      };
+  buckets?:
+    | T
+    | {
+        from?: T;
+        to?: T;
+        segment?: T;
+        id?: T;
+      };
+  isInStaticUrl?: T;
+  urlPriority?: T;
+  urlSegment?: T;
+  allowedDeals?:
+    | T
+    | {
+        deal?: T;
+        id?: T;
+      };
+  allowedTypes?:
+    | T
+    | {
+        type?: T;
+        id?: T;
+      };
+  isDeprecated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attribute-groups_select".
+ */
+export interface AttributeGroupsSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-categories_select".
+ */
+export interface CompanyCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  alias?: T;
+  fullTitle?: T;
+  description?: T;
+  parentCategory?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-listings_select".
+ */
+export interface CompanyListingsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  h1?: T;
+  description?: T;
+  isPublished?: T;
+  isHome?: T;
+  targetCollections?: T;
+  listConfig?:
+    | T
+    | {
+        pageSize?: T;
+        defaultSort?: T;
+        allowClientSort?: T;
+        defaultFilters?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "companies_select".
  */
 export interface CompaniesSelect<T extends boolean = true> {
   legalForm?: T;
-  companyType?: T;
-  legalName?: T;
-  companyName?: T;
+  title?: T;
+  alias?: T;
   identificationCode?: T;
-  logo?: T;
-  companyCover?: T;
+  companyType?: T;
+  market_segments_param?: T;
+  property_types_param?: T;
+  service_types_param?: T;
   description?: T;
   phoneNumber?: T;
+  website_url?: T;
+  facebook_url?: T;
+  instagram_url?: T;
   city?: T;
-  street?: T;
   address?: T;
+  logo?: T;
+  companyCover?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
   verificationStatus?: T;
   status?: T;
   updatedAt?: T;
@@ -1886,6 +2443,72 @@ export interface LogoMediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies_select".
+ */
+export interface AgenciesSelect<T extends boolean = true> {
+  legalForm?: T;
+  legalName?: T;
+  title?: T;
+  identificationCode?: T;
+  description?: T;
+  market_segments_param?: T;
+  property_types_param?: T;
+  service_types_param?: T;
+  phoneNumber?: T;
+  website_url?: T;
+  facebook_url?: T;
+  instagram_url?: T;
+  city?: T;
+  street?: T;
+  address?: T;
+  logo?: T;
+  companyCover?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  verificationStatus?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landings_select".
+ */
+export interface LandingsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  h1?: T;
+  description?: T;
+  targetCollections?: T;
+  listConfig?:
+    | T
+    | {
+        pageSize?: T;
+        allowClientSort?: T;
+        defaultSort?: T;
+        defaultFilters?: T;
+      };
+  meta?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        metaImage?: T;
+        noindex?: T;
+        nofollow?: T;
+      };
+  isPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

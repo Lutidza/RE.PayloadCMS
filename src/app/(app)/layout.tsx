@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
-import { Footer } from '@/components/Footer'
+import { Footer } from '@/plugins/RealistPlugin/components/blocks/Footer'
 import { Header } from '@/plugins/RealistPlugin/components/blocks/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ensureStartsWith } from '@/utilities/ensureStartsWith'
@@ -61,7 +61,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AdminBar />
           <LivePreviewListener />
           <Header />
-          <main>{children}</main>
+          <main>
+            <div className="container mx-auto">
+              {children}
+            </div>
+          </main>
           <Footer />
         </Providers>
       </body>

@@ -7,11 +7,13 @@
 import type { Plugin } from 'payload'
 
 // Коллекции плагина
-import { CompaniesCollection } from './collections/Companies/CompaniesCollection'
+import { CompanyListingsCollection } from './collections/Companies/CompanyListings/CompanyListingsCollection'
+import { CompaniesCollection } from './collections/Companies/Companies/CompaniesCollection'
 import { UIMediaCollection } from './collections/Media/UIMediaCollection'
 import LogoMediaCollection from '@/plugins/RealistPlugin/collections/Media/LogoMediaCollection'
-// import { PropertiesCollection } from './collections/Properties/PropertiesCollection'
-// import { AgentsCollection } from './collections/Agents/AgentsCollection'
+import { AgenciesCollection }  from '@/plugins/RealistPlugin/collections/Companies/Agencies/AgenciesCollection'
+import { LandingsCollection } from '@/plugins/RealistPlugin/collections/Landings/LandingsCollection'
+import { CompanyCategoriesCollection } from "@/plugins/RealistPlugin/collections/Companies/Categories/CompanyCategoriesCollection";
 
 export const RealistPlugin = (): Plugin => {
     return (baseConfig) => {
@@ -20,11 +22,13 @@ export const RealistPlugin = (): Plugin => {
 
         // Коллекции, добавляемые плагином
         const pluginCollections = [
+            CompanyCategoriesCollection,
+            CompanyListingsCollection,
             CompaniesCollection,
             UIMediaCollection,
             LogoMediaCollection,
-            // PropertiesCollection,
-            // AgentsCollection,
+            AgenciesCollection,
+            LandingsCollection,
         ]
 
         return {

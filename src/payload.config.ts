@@ -25,6 +25,11 @@ import { Header } from '@/globals/Header'
 import { plugins } from './plugins'
 
 import RealistPlugin from '@/plugins/RealistPlugin/index.RealistPlugin'
+import SimplePlugin from '@/plugins/SimplePlugin/index.SimplePlugin'
+// import localization from 'payload-plugin-localization-v3'
+
+
+
 
 import sharp from 'sharp'
 
@@ -33,6 +38,7 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    css: ['payload-plugin-localization-v3/dist/index.css.css'],
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
@@ -42,6 +48,15 @@ export default buildConfig({
       beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
     },
     user: Users.slug,
+  } as any,
+  localization: {
+    locales: [
+      { code: 'en', label: 'English' },
+      { code: 'ru', label: 'Русский' },
+      { code: 'ka', label: 'ქართული'}
+    ],
+    defaultLocale: 'en',
+    fallback: true,
   },
   sharp,
   collections: [Users, Pages, Categories, Media],
@@ -90,6 +105,8 @@ export default buildConfig({
   globals: [Header, Footer],
   plugins: [
     ...plugins,
+    //localization({}),
+    SimplePlugin(),
     RealistPlugin(),
   ],
   secret: process.env.PAYLOAD_SECRET || '',

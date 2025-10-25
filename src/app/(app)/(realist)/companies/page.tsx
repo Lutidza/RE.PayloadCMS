@@ -1,55 +1,58 @@
 /**
- * @file src/plugins/RealistPlugin/front-ui/pages/companies/CompaniesPage.tsx
- * @version 0.1.1 (2025-10-11)
- * @description Шаг 1. Простейший список компаний: сетка карточек shadcn, только название.
+ * /companies → редирект на листинг, помеченный Use as Home (isHome)
  */
-
-import * as React from 'react'
-import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { Company } from '@/payload-types'
+import configPromise from '@payload-config'
+import { redirect } from 'next/navigation'
 
-import { Card, CardHeader, CardTitle } from '@/plugins/RealistPlugin/components/elements/ui/card'
+export const dynamic = 'force-dynamic'
 
-export const revalidate = 120
-
-export default async function CompaniesPage() {
+export default async function CompaniesHomeRedirect() {
     const payload = await getPayload({ config: configPromise })
 
-    const res = await payload.find({
-        collection: 'companies',
-        draft: false,
+    // 1) Ищем опубликованный листинг с isHome = true
+    const homeRes = await payload.find({
+        collection: 'company-listings',
+        where: { and: [{ isPublished: { equals: true } }, { isHome: { equals: true } }] },
+        limit: 1,
+        sort: '-updatedAt', // если вдруг несколько помечены, берём самый свежий
         depth: 0,
-        limit: 100,
-        select: { id: true, companyName: true, status: true },
-        where: { status: { equals: 'active' } },
+        draft: false,
+        overrideAccess: true,
+        select: { slug: true },
     })
 
-    const companies = (res?.docs ?? []) as Company[]
+    const doc = homeRes.docs[0] as any
 
+    // 2) Если нашли — редиректим на /companies/<slug>
+    if (doc?.slug) {
+        redirect(`/companies/${encodeURIComponent(doc.slug)}`)
+    }
+
+    // 3) Фолбэк (если нет домашнего) — можно выбрать поведение:
+    //    вариант A: редирект на первый опубликованный листинг
+    const firstRes = await payload.find({
+        collection: 'company-listings',
+        where: { isPublished: { equals: true } },
+        limit: 1,
+        sort: '-updatedAt',
+        depth: 0,
+        draft: false,
+        overrideAccess: true,
+        select: { slug: true },
+    })
+    const first = firstRes.docs[0] as any
+    if (first?.slug) redirect(`/companies/${encodeURIComponent(first.slug)}`)
+
+    //    вариант B: вернуть 404 или пустую заглушку
+    // import { notFound } from 'next/navigation'
+    // notFound()
+
+    // Простейшая заглушка, если совсем ничего нет:
     return (
-        <div className="p-companies">
-            {companies.length === 0 ? (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base font-normal text-muted-foreground">
-                            Компании не найдены
-                        </CardTitle>
-                    </CardHeader>
-                </Card>
-            ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
-                    {companies.map((c) => (
-                        <Card key={c.id}>
-                            <CardHeader className="py-3">
-                                <CardTitle className="text-base font-medium">
-                                    {c.companyName}
-                                </CardTitle>
-                            </CardHeader>
-                        </Card>
-                    ))}
-                </div>
-            )}
+        <div className="container mx-auto px-4 py-10">
+            <h1 className="text-2xl font-semibold">Нет опубликованных листингов компаний</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Отметьте нужный листинг галкой “Use as Home”.</p>
         </div>
     )
 }
